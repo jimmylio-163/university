@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>赛博朋克交互故事</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #000;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  color: #fff;
+}
+
+/* 页面 */
+.page {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+.page img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.15) saturate(1.2);
+}
+
+/* 彩蛋页 */
+#easterPage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  background: radial-gradient(circle at center, #111, #000);
+}
+
+/* 旁白 */
+#narration {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px;
+  padding-bottom: 50px;
+  background: linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0));
+  color: #00D4FF;
+  font-size: 16px;
+  text-shadow: 0 0 10px #00D4FF;
+}
+
+/* 进度点 */
+#progress {
+  position: fixed;
+  bottom: 10px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #333;
+}
+
+.dot.active {
+  background: #FF00E5;
+  box-shadow: 0 0 8px #FF00E5;
+}
+
+/* 按钮 */
+.btn {
+  padding: 12px 18px;
+  margin: 10px;
+  border: 1px solid #00D4FF;
+  background: rgba(0,0,0,0.6);
+  color: #00D4FF;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: #FF00E5;
+  color: #FF00E5;
+}
+
+/* 第20页按钮 */
+#actionLayer {
+  position: absolute;
+  bottom: 80px;
+  width: 100%;
+  text-align: center;
+  display: none;
+}
+
+/* 彩蛋文字 */
+.glow {
+  font-size: 22px;
+  color: #FF00E5;
+  text-shadow: 0 0 10px #FF00E5, 0 0 20px #00D4FF;
+}
+</style>
+</head>
+
+<body>
+
+<img src="1.png" style="width:200px;border:5px solid red;">
+<!-- 故事页容器 -->
+<div id="pages"></div>
+
+<!-- 彩蛋页（第21页） -->
+<div id="easterPage" class="page">
+  <div>
+    <div class="glow">🎉 彩蛋解锁：你进入隐藏系统</div>
+    <div style="margin-top:20px;color:#00D4FF;">
+      “你看到的只是其中一个时间线。”
+    </div>
+    <button class="btn" onclick="goHome()">返回首页</button>
+  </div>
+</div>
+
+<!-- 旁白 -->
+<div id="narration"></div>
+
+<!-- 进度点 -->
+<div id="progress"></div>
+
+<!-- 第20页按钮 -->
+<div id="actionLayer">
+  <button class="btn" onclick="restart()">再体验一次</button>
+  <button class="btn" onclick="showEaster()">查看彩蛋</button>
+</div>
+
+<script>
+
+// =======================
+// ✔ 关键修复点：png格式
+// =======================
+const pagesData = Array.from({ length: 21 }, (_, i) => ({
+  img: `${i + 1}.png`,   // ✔ 这里已修复（你的文件是png）
+  text: i < 20
+    ? `第${i + 1}页旁白：这里是剧情 ${i + 1}`
+    : `彩蛋页：系统异常入口已开启`
+}));
+
+let current = 0;
+
+const pagesContainer = document.getElementById("pages");
+
+// =======================
+// 创建1~20故事页
+// =======================
+for (let i = 0; i < 20; i++) {
+  const div = document.createElement("div");
+  div.className = "page";
+  div.innerHTML = `<img src="${pagesData[i].img}" />`;
+  pagesContainer.appendChild(div);
+}
+
+// =======================
+// 进度点
+// =======================
+const progress = document.getElementById("progress");
+
+for (let i = 0; i < 20; i++) {
+  const dot = document.createElement("div");
+  dot.className = "dot";
+  progress.appendChild(dot);
+}
+
+// =======================
+// 页面切换逻辑
+// =======================
+function showPage(index) {
+  const allPages = document.querySelectorAll(".page:not(#easterPage)");
+
+  allPages.forEach(p => p.classList.remove("active"));
+
+  if (index < 20) {
+    allPages[index].classList.add("active");
+
+    document.getElementById("narration").style.display = "block";
+    document.getElementById("progress").style.display = "flex";
+
+    document.getElementById("actionLayer").style.display =
+      index === 19 ? "block" : "none";
+
+    document.getElementById("narration").innerText = pagesData[index].text;
+
+    document.querySelectorAll(".dot").forEach((d, i) => {
+      d.classList.toggle("active", i === index);
+    });
+  }
+
+  current = index;
+}
+
+// =======================
+// 点击翻页
+// =======================
+document.body.addEventListener("click", (e) => {
+  if (e.target.tagName === "BUTTON") return;
+
+  if (current < 19) {
+    showPage(current + 1);
+  }
+});
+
+// =======================
+// 第20页按钮
+// =======================
+function restart() {
+  showPage(0);
+}
+
+function showEaster() {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById("easterPage").classList.add("active");
+
+  document.getElementById("narration").style.display = "none";
+  document.getElementById("progress").style.display = "none";
+  document.getElementById("actionLayer").style.display = "none";
+}
+
+// =======================
+// 返回首页
+// =======================
+function goHome() {
+  document.getElementById("easterPage").classList.remove("active");
+  showPage(0);
+}
+
+// =======================
+// 初始化
+// =======================
+showPage(0);
+
+</script>
+
+</body>
+</html>
